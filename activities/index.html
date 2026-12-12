@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مكتبة الأنشطة | تعلّم مع كروسونة</title>
+<meta name="description" content="أوراق عمل مجانية للأطفال: حروف عربية، أرقام، قيم، وتمارين ما قبل الكتابة. PDF جاهز للطباعة.">
+<link rel="canonical" href="https://omar98835.github.io/learn-with-croissant/activities/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="تعلّم مع كروسونة">
+<meta property="og:title" content="مكتبة الأنشطة | تعلّم مع كروسونة">
+<meta property="og:description" content="أوراق عمل مجانية للأطفال: حروف عربية، أرقام، قيم، وتمارين ما قبل الكتابة. PDF جاهز للطباعة.">
+<meta property="og:url" content="https://omar98835.github.io/learn-with-croissant/activities/">
+<meta property="og:image" content="https://omar98835.github.io/learn-with-croissant/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F59E0B">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/fonts/tajawal-arabic-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="../"><span class="mark" aria-hidden="true">🥐</span><span class="name">تعلّم مع كروسونة</span></a>
+    <nav class="nav" aria-label="القائمة">
+      <a href="../">الرئيسية</a>
+      <a href="../activities/" aria-current="page">الأنشطة</a>
+      <a href="../about/">عن المشروع</a>
+    </nav>
+  </div>
+</header>
+<main>
+
+<section class="block">
+  <div class="wrap">
+    <div class="section-head">
+      <h1>مكتبة الأنشطة</h1>
+      <p>أوراق عمل مجانية بصيغة PDF. اختر القسم ثم حمّل.</p>
+    </div>
+    <div class="filters" role="group" aria-label="تصفية الأنشطة">
+      <button class="chip" data-filter="all" aria-pressed="true">الكل</button>
+      <button class="chip" data-filter="letters" aria-pressed="false">حروف</button>
+      <button class="chip" data-filter="numbers" aria-pressed="false">أرقام</button>
+      <button class="chip" data-filter="values" aria-pressed="false">قيم</button>
+      <button class="chip" data-filter="pre" aria-pressed="false">ما قبل الكتابة</button>
+    </div>
+    <div class="grid three">
+      <article class="card activity" data-cat="letters">
+        <div class="thumb" aria-hidden="true">ب</div>
+        <div class="body">
+          <span class="tag">حروف</span>
+          <h3>حرف الباء: بطة، بطيخ، باب</h3>
+          <div class="meta">حروف · 4–6 سنوات · 10 دقائق</div>
+          <a class="btn" href="../activities/letter-ba/">افتح النشاط</a>
+        </div>
+      </article>
+      <article class="card activity is-soon" data-cat="pre">
+        <div class="thumb" aria-hidden="true">〰</div>
+        <div class="body">
+          <span class="tag soon">قريبًا</span>
+          <h3>خطوط تمهيدية للكتابة</h3>
+          <div class="meta">ما قبل الكتابة · 4–5 سنوات</div>
+        </div>
+      </article>
+      <article class="card activity is-soon" data-cat="letters">
+        <div class="thumb" aria-hidden="true">ت</div>
+        <div class="body">
+          <span class="tag soon">قريبًا</span>
+          <h3>حرف التاء مع تمرة</h3>
+          <div class="meta">حروف · 4–6 سنوات</div>
+        </div>
+      </article>
+      <article class="card activity is-soon" data-cat="numbers">
+        <div class="thumb" aria-hidden="true">٥</div>
+        <div class="body">
+          <span class="tag soon">قريبًا</span>
+          <h3>عدّ التمرات من ١ إلى ٥</h3>
+          <div class="meta">أرقام · 4–6 سنوات</div>
+        </div>
+      </article>
+      <article class="card activity is-soon" data-cat="letters">
+        <div class="thumb" aria-hidden="true">بَ؟</div>
+        <div class="body">
+          <span class="tag soon">قريبًا</span>
+          <h3>مين يبدأ بصوت بَ؟</h3>
+          <div class="meta">حروف · 5–7 سنوات</div>
+        </div>
+      </article>
+      <article class="card activity is-soon" data-cat="values">
+        <div class="thumb" aria-hidden="true">⭐</div>
+        <div class="body">
+          <span class="tag soon">قريبًا</span>
+          <h3>لوحة «أقول شكرًا»</h3>
+          <div class="meta">قيم · 4–8 سنوات</div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+<script>
+  // فتح المكتبة على قسم محدد: activities/#letters
+  addEventListener("DOMContentLoaded", () => {
+    const h = location.hash.slice(1);
+    const c = h && document.querySelector('.chip[data-filter="' + h + '"]');
+    if (c) c.click();
+  });
+</script>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <strong>تعلّم مع كروسونة 🥐</strong><br>
+      <small>كل المحتوى أصلي ومجاني للاستخدام المنزلي والصفّي.</small>
+    </div>
+    <div>
+      <a href="../about/">عن المشروع</a> ·
+      <a href="#" data-link="instagram">إنستجرام</a>
+      <span data-hide-if-empty> · <a href="#" data-link="youtube">يوتيوب</a></span>
+    </div>
+  </div>
+</footer>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

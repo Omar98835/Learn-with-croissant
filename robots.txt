@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://omar98835.github.io/learn-with-croissant/sitemap.xml
