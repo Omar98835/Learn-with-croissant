@@ -70,7 +70,7 @@ body{{margin:0;width:1200px;height:630px;background:#FFF7E6;font-family:L,T;colo
 .band{{position:absolute;left:0;top:0;bottom:0;width:470px;background:#F59E0B;border-right:8px solid #7C4A21}}
 .txt{{position:absolute;right:70px;top:0;bottom:0;width:600px;display:flex;flex-direction:column;justify-content:center}}
 .brand{{font-weight:800;font-size:30px;color:#D97F06;margin-bottom:14px}}
-h1{{font-size:{58 if len(title) > 26 else 68}px;line-height:1.25;margin:0 0 18px;font-weight:800}}
+h1{{font-size:{56 if len(title) > 18 else 68}px;line-height:1.25;margin:0 0 18px;font-weight:800}}
 p{{font-size:32px;margin:0;font-weight:700;color:#9A6A43}}
 .pill{{display:inline-block;margin-top:26px;background:#7C4A21;color:#FFF7E6;border-radius:99px;padding:10px 26px;font-size:28px;font-weight:800;align-self:flex-start}}
 .sheet{{position:absolute;left:95px;top:58px;width:330px;transform:rotate(-4deg)}}
