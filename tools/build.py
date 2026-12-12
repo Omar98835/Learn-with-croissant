@@ -6,7 +6,10 @@
     python3 tools/build.py     # يولّد كل صفحات HTML + sitemap
 لإضافة نشاط: أضف عنصرًا إلى ACTIVITIES وضع ملفه في files/<slug>.pdf ثم شغّل الأمرين.
 """
-import html, json, os, datetime
+import html, json, os, sys, datetime
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from letters import LETTERS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://omar98835.github.io/Learn-with-croissant/"
@@ -102,6 +105,15 @@ ACTIVITIES = [
 ]
 FEATURED = ["letter-ta", "count-dates-1-5", "thank-you-stars"]   # «جديد هذا الأسبوع»
 
+# ===== الحروف الهجائية: تُنشر فقط عندما تكتمل ملفات الحروف الـ28 =====
+LETTER_FILES = {l["file"] for l in LETTERS}
+LETTERS_PRESENT = [l for l in LETTERS if os.path.isfile(os.path.join(ROOT, "files", l["file"] + ".pdf"))]
+LETTERS_READY = len(LETTERS_PRESENT) == 28
+if LETTERS_READY:
+    # ورقتا الباء والتاء القديمتان تُستبدلان بصفحات الحروف (نفس الروابط)
+    ACTIVITIES = [a for a in ACTIVITIES if a["slug"] not in LETTER_FILES]
+    FEATURED = ["starts-with-ba", "count-dates-1-5", "thank-you-stars"]
+
 FAQ = [
     ("هل الأنشطة مجانية فعلًا؟", "نعم، كل أوراق العمل مجانية بالكامل، بدون تسجيل وبدون بريد إلكتروني. اضغط «حمّل» واطبع."),
     ("لأي عمر تناسب الأنشطة؟", "من 4 إلى 8 سنوات. كل نشاط مكتوب عليه العمر المناسب، وابدأوا دائمًا بالأسهل ثم انتقلوا للأصعب."),
@@ -112,6 +124,19 @@ FAQ = [
 ]
 
 E = html.escape
+AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def ar(n):
+    return str(n).translate(AR_DIGITS)
+
+
+def sheets(n):
+    """عدد الأوراق بصيغة عربية صحيحة."""
+    if n == 1: return "ورقة واحدة"
+    if n == 2: return "ورقتان"
+    if 3 <= n <= 10: return f"{n} أوراق"
+    return f"{n} ورقة"
 
 
 def icon(name, cls="ic", label=None):
@@ -240,13 +265,33 @@ _UNUSED_BLOB = """<svg class="blob" viewBox="0 0 400 380" aria-hidden="true"><pa
 
 def build_home():
     r = ""
-    counts = {k: sum(1 for a in ACTIVITIES if a["cat"] == k) for k in CATS}
-    cats = "\n".join(f"""      <a class="card cat" href="activities/?cat={k}">
+    counts = {k: sum(1 for a in ACTIVITIES if a["cat"] == k) + (28 if (k == "letters" and LETTERS_READY) else 0) for k in CATS}
+    cat_href = lambda k: "activities/letters/" if (k == "letters" and LETTERS_READY) else f"activities/?cat={k}"
+    total = len(ACTIVITIES) + (28 if LETTERS_READY else 0)
+    cats = "\n".join(f"""      <a class="card cat" href="{cat_href(k)}">
         <span class="cat-img"><img src="assets/img/scenes/{k}-480.webp" srcset="assets/img/scenes/{k}-480.webp 480w, assets/img/scenes/{k}-800.webp 800w" sizes="(max-width:600px) 46vw, 260px" alt="" width="480" height="360" loading="lazy" decoding="async"></span>
         <h3><span class="badge">{icon(c['icon'], 'x')}</span>{c['name']}</h3>
         <p>{c['desc']}</p>
-        <span class="count">{counts[k]} {'نشاط' if counts[k] == 1 else 'أنشطة'}</span>
+        <span class="count">{sheets(counts[k])}</span>
       </a>""" for k, c in CATS.items())
+    letters_home = ""
+    if LETTERS_READY:
+        mini = "".join(f'<a class="lmini" href="activities/letter-{l["slug"]}/" title="حرف {l["name"]}">{l["ch"]}</a>' for l in LETTERS)
+        letters_home = f"""<section class="block" style="padding-top:10px">
+  <div class="wrap">
+    <div class="letters-band">
+      <div>
+        <span class="eyebrow">{icon('i-letters')}جديد: الحروف الهجائية كاملة</span>
+        <h2>٢٨ حرفًا، ورقة كاملة لكل حرف</h2>
+        <p>تتبّع بالقلم، تكرار وكتابة، توصيل، وإيجاد الحرف وتلوينه. مع خطة مقترحة: حرف كل يومين.</p>
+        <div class="btns"><a class="btn" href="activities/letters/">ابدأ رحلة الحروف{icon('i-arrow')}</a></div>
+      </div>
+      <div class="lmini-grid">{mini}</div>
+    </div>
+  </div>
+</section>
+
+"""
     feat = "\n".join(act_card(r, next(a for a in ACTIVITIES if a["slug"] == s)) for s in FEATURED)
     faq = "\n".join(f"""      <details{' open' if i == 0 else ''}>
         <summary>{icon('i-question')}{E(q)}{icon('i-chevron', 'ic chev')}</summary>
@@ -264,7 +309,7 @@ def build_home():
 <section class="hero">
   <div class="wrap">
     <div>
-      <span class="eyebrow">{icon('i-sparkle')}{len(ACTIVITIES)} أنشطة مجانية جاهزة للطباعة</span>
+      <span class="eyebrow">{icon('i-sparkle')}{sheets(total)} عمل مجانية جاهزة للطباعة</span>
       <h1>تعلّم مع <em>كروسونة</em><br>أنشطة مجانية لطفلك</h1>
       <p class="lead">أوراق عمل ممتعة للحروف والأرقام والقيم، لأطفال 4–8 سنوات. اطبعها وابدأ في 10 دقائق، بدون ضغط.</p>
       <div class="btns">
@@ -294,7 +339,7 @@ def build_home():
   </div>
 </section>
 
-<section class="block paper">
+{letters_home}<section class="block paper">
   <div class="wrap">
     <div class="sec-head">
       <div><h2>جديد هذا الأسبوع</h2><p>أنشطة جديدة نضيفها كل أسبوع.</p></div>
@@ -399,6 +444,7 @@ def build_library():
     <div class="grid g3" data-library>
 {cards}
     </div>
+{library_letters_section(r)}
     <div class="empty" data-empty hidden>
       <img src="../assets/img/croissant.webp" alt="" width="241" height="298" loading="lazy">
       <h2>ما لقينا نشاطًا بهذا الاسم</h2>
@@ -517,6 +563,244 @@ def build_activity(a, idx):
           + header(r, "lib") + body + footer(r), r)
 
 
+LETTER_PARTS = [
+    ("i-pencil", "تتبّع بالقلم", "يمشي على الحرف المنقّط من نقطة البداية."),
+    ("i-letters", "تكرار وكتابة", "يكتب الحرف بنفسه عدة مرات بأشكاله."),
+    ("i-share", "توصيل", "يوصل الحرف بالصور والكلمات التي تبدأ به."),
+    ("i-search", "إيجاد الحرف وتلوينه", "يبحث عن الحرف بين الحروف ويلوّنه."),
+]
+POS = ["منفصل", "في أول الكلمة", "في وسطها", "في آخرها"]
+
+
+def letter_tile(r, l, cls="ltile"):
+    search = " ".join([l["ch"], l["name"], l["name"][2:], "حرف " + l["name"][2:], l["slug"], *l["examples"]])
+    return (f'<a class="{cls}" href="{r}activities/letter-{l["slug"]}/" data-cat="letters" data-kind="letter" '
+            f'data-slug="{l["slug"]}" data-ch="{l["ch"]}" data-search="{E(search)}">'
+            f'<span class="lt-n">{ar(l["n"])}</span><span class="lt-ch">{l["ch"]}</span>'
+            f'<span class="lt-name">{l["name"]}</span><span class="lt-ex">{l["examples"][0]}</span>'
+            f'<span class="lt-day">اليوم {ar(l["day_from"])}–{ar(l["day_to"])}</span>'
+            f'<span class="lt-done" aria-hidden="true">{icon("i-check")}</span></a>')
+
+
+def letter_title(l):
+    return f"ورقة عمل حرف {l['name']} ({l['ch']}) للأطفال PDF مجانًا"
+
+
+def build_letters_hub():
+    r = "../../"
+    tiles = "\n".join("      " + letter_tile(r, l) for l in LETTERS)
+    weeks = {}
+    for l in LETTERS:
+        weeks.setdefault(l["week"], []).append(l)
+    plan = "\n".join(
+        f'''      <li><b>الأسبوع {ar(w)}</b><span>{"، ".join(f'<a href="{r}activities/letter-{l["slug"]}/">{l["ch"]}</a>' for l in ls)}</span></li>'''
+        for w, ls in weeks.items())
+    url = BASE + "activities/letters/"
+    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "الحروف الهجائية: 28 ورقة عمل", "url": url,
+           "inLanguage": "ar", "hasPart": [{"@type": "LearningResource", "name": letter_title(l),
+                                            "url": f"{BASE}activities/letter-{l['slug']}/"} for l in LETTERS]},
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE},
+              {"@type": "ListItem", "position": 2, "name": "الأنشطة", "item": BASE + "activities/"},
+              {"@type": "ListItem", "position": 3, "name": "الحروف الهجائية", "item": url}]}]
+    body = f"""
+<nav class="wrap crumbs" aria-label="مسار التنقل"><ol>
+  <li><a href="{r}">الرئيسية</a></li><li><a href="{r}activities/">الأنشطة</a></li><li aria-current="page">الحروف الهجائية</li>
+</ol></nav>
+<section>
+  <div class="wrap about-hero" style="padding-top:16px">
+    <div>
+      <h1>الحروف الهجائية: ٢٨ ورقة عمل مجانية</h1>
+      <p class="muted" style="font-size:1.12rem">لكل حرف ورقة كاملة: تتبّع بالقلم، تكرار وكتابة، توصيل، وإيجاد الحرف وتلوينه. اتبعوا الخطة المقترحة: <b>حرف كل يومين</b>، فتنتهون من الحروف كلها في ٨ أسابيع.</p>
+      <div class="progress" data-progress>
+        <div class="progress-top"><b data-progress-text>ما بدأتم بعد</b><button type="button" class="link-btn" data-progress-reset hidden>ابدأ من جديد</button></div>
+        <div class="bar"><span data-progress-bar></span></div>
+        <a class="btn sm" href="#" data-next-letter hidden>الحرف التالي{icon('i-arrow')}</a>
+      </div>
+    </div>
+    <img class="scene" src="{r}assets/img/scenes/letters-800.webp" srcset="{r}assets/img/scenes/letters-480.webp 480w, {r}assets/img/scenes/letters-800.webp 800w" sizes="(max-width:820px) 92vw, 420px" alt="كروسونة وتمرة يرتّبان مكعبات الحروف" width="800" height="600">
+  </div>
+</section>
+<section class="block" style="padding-top:20px">
+  <div class="wrap">
+    <div class="toolbar" style="margin-top:0">
+      <div class="search">
+        {icon('i-search')}
+        <input id="lq" type="search" aria-label="ابحث عن حرف" placeholder="ابحث بالحرف أو اسمه أو مثال: ب، الجيم، فيل…" autocomplete="off" enterkeyhint="search">
+      </div>
+    </div>
+    <p class="result-count" data-lcount aria-live="polite"></p>
+    <div class="letters-grid" data-letters>
+{tiles}
+    </div>
+    <div class="empty" data-lempty hidden>
+      <img src="{r}assets/img/croissant.webp" alt="" width="241" height="298" loading="lazy">
+      <h2>ما لقينا حرفًا بهذا الاسم</h2>
+      <p class="muted">جرّب كتابة الحرف نفسه، مثل «ج»، أو اسمه «الجيم».</p>
+    </div>
+  </div>
+</section>
+<section class="block paper" id="plan">
+  <div class="wrap two-col">
+    <div>
+      <h2>الخطة المقترحة: حرف كل يومين</h2>
+      <p class="muted">عشر دقائق في اليوم تكفي. الورقة الواحدة مقسومة على يومين حتى لا يتعب الطفل:</p>
+      <ol class="howto">
+        <li><span><b>اليوم الأول:</b> قولوا صوت الحرف معًا، ثم تتبّع بالقلم وتكرار وكتابة.</span></li>
+        <li><span><b>اليوم الثاني:</b> توصيل، ثم إيجاد الحرف وتلوينه، واختموا بمراجعة الحرف السابق.</span></li>
+        <li><span><b>آخر كل أسبوع:</b> اسألوه عن حروف الأسبوع بأمثلة من البيت، بدون ورق.</span></li>
+      </ol>
+      <div class="tip">
+        <img src="{r}assets/img/tamra.webp" alt="تمرة" width="233" height="271" loading="lazy">
+        <p><b>نصيحة تمرة</b>فاتكم يوم؟ عادي. كمّلوا من حيث وقفتم، المهم الاستمرار لا السرعة.</p>
+      </div>
+    </div>
+    <div>
+      <h2>جدول ٨ أسابيع</h2>
+      <ul class="weeks">
+{plan}
+      </ul>
+    </div>
+  </div>
+</section>
+"""
+    write("activities/letters/index.html",
+          head(r, f"الحروف الهجائية للأطفال: 28 ورقة عمل PDF مجانية | {SITE_NAME}",
+               "28 ورقة عمل مجانية للحروف العربية من الألف إلى الياء: تتبّع، كتابة، توصيل، وتلوين. مع خطة مقترحة حرف كل يومين لأطفال 4–6 سنوات.",
+               url, "assets/og/letters.png", ld, "أوراق عمل الحروف العربية, الحروف الهجائية للأطفال PDF, تتبع الحروف العربية")
+          + header(r, "lib") + body + footer(r), r)
+
+
+def build_letter(l):
+    r = "../../"
+    i = l["n"] - 1
+    prev_l = LETTERS[i - 1] if i > 0 else None
+    next_l = LETTERS[i + 1] if i < 27 else None
+    file = l["file"]
+    pdf = f"{r}files/{file}.pdf"
+    url = f"{BASE}activities/letter-{l['slug']}/"
+    short = l["name"]  # «حرف الجيم»
+    title = letter_title(l)
+    desc = (f"ورقة عمل حرف {short} ({l['ch']}) مجانًا: تتبّع بالقلم، تكرار وكتابة، توصيل، وإيجاد الحرف وتلوينه. "
+            f"أمثلة: {'، '.join(l['examples'])}. الحرف {ar(l['n'])} من ٢٨ لأطفال 4–6 سنوات.")
+    forms = "".join(f'<div><span class="f-ch">{f}</span><small>{p}</small></div>' for f, p in zip(l["forms"], POS))
+    parts = "\n".join(f'        <div class="card part">{icon(ic, "x")}<h3>{t}</h3><p>{d}</p></div>' for ic, t, d in LETTER_PARTS)
+    ex = "".join(f"<li>{w}</li>" for w in l["examples"])
+    nav_prev = (f'<a class="lnav prev" href="{r}activities/letter-{prev_l["slug"]}/" rel="prev"><small>الحرف السابق</small>'
+                f'<b>{prev_l["ch"]}</b><span>{prev_l["name"]}</span></a>') if prev_l else '<span></span>'
+    nav_next = (f'<a class="lnav next" href="{r}activities/letter-{next_l["slug"]}/" rel="next"><small>الحرف التالي</small>'
+                f'<b>{next_l["ch"]}</b><span>{next_l["name"]}</span></a>') if next_l else \
+               f'<a class="lnav next" href="{r}activities/letters/"><small>أنهيتم الحروف!</small><b>٢٨</b><span>كل الحروف</span></a>'
+    near = [LETTERS[j] for j in range(max(0, i - 3), min(28, i + 4)) if j != i][:6]
+    near_tiles = "".join(letter_tile(r, x) for x in near)
+    ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": title, "description": desc, "url": url,
+           "inLanguage": "ar", "isAccessibleForFree": True, "learningResourceType": "Worksheet", "typicalAgeRange": "4-6",
+           "educationalLevel": "4–6 سنوات", "position": l["n"], "image": BASE + f"assets/og/{file}.png",
+           "isPartOf": {"@type": "CollectionPage", "name": "الحروف الهجائية", "url": BASE + "activities/letters/"},
+           "encoding": {"@type": "MediaObject", "contentUrl": BASE + f"files/{file}.pdf", "encodingFormat": "application/pdf"},
+           "publisher": ORG},
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE},
+              {"@type": "ListItem", "position": 2, "name": "الحروف الهجائية", "item": BASE + "activities/letters/"},
+              {"@type": "ListItem", "position": 3, "name": f"حرف {short}", "item": url}]}]
+    body = f"""
+<nav class="wrap crumbs" aria-label="مسار التنقل"><ol>
+  <li><a href="{r}">الرئيسية</a></li><li><a href="{r}activities/">الأنشطة</a></li><li><a href="{r}activities/letters/">الحروف الهجائية</a></li><li aria-current="page">حرف {short}</li>
+</ol></nav>
+<section>
+  <div class="wrap act-hero">
+    <a class="preview" href="{pdf}" target="_blank" rel="noopener" aria-label="افتح ورقة العمل كاملة">
+      <img src="{r}assets/previews/{file}-lg.webp" alt="معاينة ورقة عمل حرف {short}" width="900" height="1273" fetchpriority="high">
+      <span class="zoom">{icon('i-search')}افتح بالحجم الكامل</span>
+    </a>
+    <div>
+      <a class="tag" href="{r}activities/letters/" style="text-decoration:none">{icon('i-letters')}الحرف {ar(l['n'])} من ٢٨</a>
+      <h1 style="font-size:clamp(1.8rem,4.4vw,2.5rem);margin-top:10px">{E(title)}</h1>
+      <div class="letter-box">
+        <div class="big-ch" aria-hidden="true">{l['ch']}</div>
+        <div class="forms" aria-label="أشكال الحرف">{forms}</div>
+      </div>
+      <ul class="examples" aria-label="أمثلة">{ex}</ul>
+      <ul class="facts">
+        <li>{icon('i-child')}<span><small>العمر</small>4–6 سنوات</span></li>
+        <li>{icon('i-clock')}<span><small>المدة</small>يومان × 10 دقائق</span></li>
+        <li>{icon('i-print')}<span><small>الطباعة</small>A4 أبيض وأسود</span></li>
+        <li>{icon('i-pencil')}<span><small>تحتاج</small>قلم رصاص وألوان</span></li>
+      </ul>
+      <div class="btns">
+        <a class="btn lg" href="{pdf}" download="{file}-karousona.pdf">{icon('i-download')}حمّل ورقة الحرف</a>
+        <a class="btn lg green" href="#" data-wa="ورقة عمل مجانية لحرف {short} ({l['ch']}) لطفلك:" data-url="{url}">{icon('i-share')}شارك على واتساب</a>
+      </div>
+      <button type="button" class="done-toggle" data-done-toggle="{l['slug']}" aria-pressed="false">{icon('i-check')}<span>أنهينا حرف {short}</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="block paper">
+  <div class="wrap">
+    <div class="sec-head center"><h2>وش في الورقة؟</h2><p>أربعة أنشطة في ورقة واحدة، مقسومة على يومين.</p></div>
+    <div class="grid g4 parts">
+{parts}
+    </div>
+    <div class="two-col" style="margin-top:34px">
+      <ol class="howto">
+        <li><span><b>اليوم {ar(l['day_from'])}:</b> قولوا «{l['ch']}» وأمثلته معًا: {'، '.join(l['examples'])}. ثم تتبّع بالقلم وتكرار وكتابة.</span></li>
+        <li><span><b>اليوم {ar(l['day_to'])}:</b> توصيل، ثم إيجاد الحرف وتلوينه، واختموا بمراجعة {('حرف ' + prev_l['name']) if prev_l else 'الحرف من البداية'}.</span></li>
+      </ol>
+      <div class="tip" style="margin-top:0">
+        <img src="{r}assets/img/{'croissant' if i % 2 == 0 else 'tamra'}.webp" alt="" width="{241 if i % 2 == 0 else 233}" height="{298 if i % 2 == 0 else 271}" loading="lazy">
+        <p><b>نصيحة {'مستر كروسونة' if i % 2 == 0 else 'تمرة'}</b>دوّروا في البيت على أشياء تبدأ بحرف {short}، وخلّوا طفلكم يقول الصوت الأول بصوت عالٍ.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <nav class="letter-nav" aria-label="التنقل بين الحروف">
+      {nav_prev}
+      <a class="lnav all" href="{r}activities/letters/"><small>كل الحروف</small><b>{icon('i-letters')}</b><span>٢٨ حرفًا</span></a>
+      {nav_next}
+    </nav>
+  </div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head center"><h2>شاهدوا الفيديو مع كروسونة</h2></div>
+    <div class="video-slot" data-youtube-id=""></div>
+  </div>
+</section>
+
+<section class="block paper">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>حروف قريبة</h2></div><a class="link-more" href="{r}activities/letters/">كل الحروف{icon('i-arrow')}</a></div>
+    <div class="letters-grid small">{near_tiles}</div>
+  </div>
+</section>
+"""
+    write(f"activities/letter-{l['slug']}/index.html",
+          head(r, f"{title} | {SITE_NAME}", desc, url, f"assets/og/{file}.png", ld,
+               f"حرف {short}, ورقة عمل حرف {short}, تتبع حرف {short} PDF, حرف {l['ch']} للأطفال")
+          + header(r, "lib") + body + footer(r), r)
+
+
+def library_letters_section(r):
+    if not LETTERS_READY:
+        return ""
+    tiles = "\n".join("      " + letter_tile(r, l) for l in LETTERS)
+    return f"""
+    <div class="lib-letters" data-lib-letters>
+      <div class="sec-head" style="margin-top:44px">
+        <div><h2>الحروف الهجائية ({ar(28)} حرفًا)</h2><p>ورقة كاملة لكل حرف، وخطة مقترحة: حرف كل يومين.</p></div>
+        <a class="link-more" href="{r}activities/letters/">صفحة الحروف والخطة{icon('i-arrow')}</a>
+      </div>
+      <div class="letters-grid" data-library-letters>
+{tiles}
+      </div>
+    </div>"""
+
+
 def build_about():
     r = "../"
     body = f"""
@@ -584,7 +868,8 @@ def build_404():
 
 
 def build_sitemap():
-    urls = [("", "1.0"), ("activities/", "0.9")] + [(f"activities/{a['slug']}/", "0.8") for a in ACTIVITIES] + [("about/", "0.5")]
+    urls = [("", "1.0"), ("activities/", "0.9")] + [(f"activities/{a['slug']}/", "0.8") for a in ACTIVITIES] + \
+        ([("activities/letters/", "0.9")] + [(f"activities/letter-{l['slug']}/", "0.7") for l in LETTERS] if LETTERS_READY else []) + [("about/", "0.5")]
     items = "\n".join(f"  <url><loc>{BASE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>" for u, p in urls)
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{items}\n</urlset>\n')
@@ -596,5 +881,11 @@ if __name__ == "__main__":
     build_home(); build_library(); build_about(); build_404(); build_sitemap()
     for i, a in enumerate(ACTIVITIES):
         build_activity(a, i)
+    if LETTERS_READY:
+        build_letters_hub()
+        for l in LETTERS:
+            build_letter(l)
     missing = [a["slug"] for a in ACTIVITIES if not os.path.isfile(os.path.join(ROOT, "files", a["slug"] + ".pdf"))]
     print("built", len(ACTIVITIES), "activities", "| missing PDFs:", missing or "none")
+    waiting = [l["file"] for l in LETTERS if l not in LETTERS_PRESENT]
+    print(f"letters: {len(LETTERS_PRESENT)}/28 present ->", "PUBLISHED (hub + 28 pages)" if LETTERS_READY else "NOT published, waiting for: " + ", ".join(waiting))

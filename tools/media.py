@@ -9,7 +9,7 @@ import os, sys, subprocess, tempfile, base64
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(__file__))
-from build import ACTIVITIES, CATS, ROOT, SITE_NAME  # noqa: E402
+from build import ACTIVITIES, CATS, ROOT, SITE_NAME, LETTERS, LETTERS_READY, ar  # noqa: E402
 
 PREV = os.path.join(ROOT, "assets", "previews")
 OG = os.path.join(ROOT, "assets", "og")
@@ -34,7 +34,9 @@ def fallback(slug, out_png):
 def make_previews(strict):
     os.makedirs(PREV, exist_ok=True)
     missing = []
-    for a in ACTIVITIES:
+    items = [a["slug"] for a in ACTIVITIES] + ([l["file"] for l in LETTERS] if LETTERS_READY else [])
+    for slug in items:
+        a = {"slug": slug}
         pdf = os.path.join(ROOT, "files", a["slug"] + ".pdf")
         with tempfile.TemporaryDirectory() as t:
             png = os.path.join(t, "p.png")
@@ -90,6 +92,11 @@ def make_og():
     for a in ACTIVITIES:
         jobs.append((a["slug"], a["card"], f"{CATS[a['cat']]['name']} · {a['age']} · {a['time']}",
                      os.path.join(PREV, a["slug"] + ".webp")))
+    if LETTERS_READY:
+        jobs.append(("letters", "الحروف الهجائية: ٢٨ ورقة عمل", "حرف كل يومين · 4–6 سنوات", None))
+        for l in LETTERS:
+            jobs.append((l["file"], f"حرف {l['name']} ({l['ch']})", f"الحرف {ar(l['n'])} من ٢٨ · 4–6 سنوات",
+                         os.path.join(PREV, l["file"] + ".webp")))
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
         pg = br.new_page(viewport={"width": 1200, "height": 630})
