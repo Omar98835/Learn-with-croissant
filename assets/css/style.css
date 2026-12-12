@@ -336,3 +336,6 @@ main{overflow-x:clip}
   .lnav.all{grid-column:1/-1;order:3}
   .weeks a{font-size:1.15rem}
 }
+.grid.parts{grid-template-columns:repeat(5,1fr)}
+@media (max-width:960px){.grid.parts{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:600px){.grid.parts{grid-template-columns:1fr 1fr}.grid.parts .part:last-child{grid-column:1/-1}}

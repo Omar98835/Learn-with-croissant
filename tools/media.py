@@ -95,16 +95,16 @@ def make_og():
     if LETTERS_READY:
         jobs.append(("letters", "الحروف الهجائية: ٢٨ ورقة عمل", "حرف كل يومين · 4–6 سنوات", None))
         for l in LETTERS:
-            jobs.append((l["file"], f"حرف {l['name']} ({l['ch']})", f"الحرف {ar(l['n'])} من ٢٨ · 4–6 سنوات",
+            jobs.append((l["file"], f"حرف {l['name']} ({l['ch']})", f"الحرف {ar(l['n'])} من ٢٨ · ٤–٦ سنوات",
                          os.path.join(PREV, l["file"] + ".webp")))
     with sync_playwright() as p:
         br = p.chromium.launch(executable_path=os.environ.get("CHROME", "/usr/bin/google-chrome"), args=["--no-sandbox"])
         pg = br.new_page(viewport={"width": 1200, "height": 630})
         for slug, title, sub, prev in jobs:
             pg.set_content(og_html(title, sub, prev)); pg.wait_for_timeout(150)
-            out = os.path.join(OG, slug + ".png")
-            pg.screenshot(path=out)
-            Image.open(out).convert("RGB").save(out, optimize=False)
+            out = os.path.join(OG, slug + ".jpg")
+            pg.screenshot(path=out, type="jpeg", quality=95)
+            Image.open(out).convert("RGB").save(out, quality=84)
         br.close()
 
 

@@ -283,7 +283,7 @@ def build_home():
       <div>
         <span class="eyebrow">{icon('i-letters')}جديد: الحروف الهجائية كاملة</span>
         <h2>٢٨ حرفًا، ورقة كاملة لكل حرف</h2>
-        <p>تتبّع بالقلم، تكرار وكتابة، توصيل، وإيجاد الحرف وتلوينه. مع خطة مقترحة: حرف كل يومين.</p>
+        <p>تتبّع بالقلم، كرّر واكتب، وصّل أشكال الحرف، دوّر عليه ولوّنه، ولعبة. مع خطة مقترحة: حرف كل يومين.</p>
         <div class="btns"><a class="btn" href="activities/letters/">ابدأ رحلة الحروف{icon('i-arrow')}</a></div>
       </div>
       <div class="lmini-grid">{mini}</div>
@@ -405,7 +405,7 @@ def build_home():
     write("index.html",
           head(r, f"{SITE_NAME} | أنشطة وأوراق عمل مجانية للأطفال PDF",
                "أوراق عمل عربية مجانية للحروف والأرقام والقيم لأطفال 4–8 سنوات. حمّل واطبع وابدأ مع طفلك في 10 دقائق، بدون تسجيل.",
-               BASE, "assets/og/site.png", ld, "أوراق عمل للأطفال, أنشطة تعليمية مجانية, حروف عربية للأطفال PDF, أوراق عمل روضة",
+               BASE, "assets/og/site.jpg", ld, "أوراق عمل للأطفال, أنشطة تعليمية مجانية, حروف عربية للأطفال PDF, أوراق عمل روضة",
                preload_hero=True)
           + header(r, "home") + body + footer(r), r)
 
@@ -457,7 +457,7 @@ def build_library():
     write("activities/index.html",
           head(r, f"مكتبة الأنشطة: أوراق عمل مجانية للأطفال PDF | {SITE_NAME}",
                "كل أوراق العمل المجانية في مكان واحد: حروف عربية، أرقام، قيم، وتمارين ما قبل الكتابة لأطفال 4–8 سنوات. ابحث وحمّل PDF.",
-               BASE + "activities/", "assets/og/site.png", ld)
+               BASE + "activities/", "assets/og/site.jpg", ld)
           + header(r, "lib") + body + footer(r), r)
 
 
@@ -476,7 +476,7 @@ def build_activity(a, idx):
     ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": a["h1"], "description": a["desc"],
            "url": url, "inLanguage": "ar", "isAccessibleForFree": True, "learningResourceType": "Worksheet",
            "educationalLevel": a["age"], "typicalAgeRange": a["age"].replace(" سنوات", "").replace("–", "-"),
-           "timeRequired": a["time"], "image": BASE + f"assets/og/{a['slug']}.png",
+           "timeRequired": a["time"], "image": BASE + f"assets/og/{a['slug']}.jpg",
            "encoding": {"@type": "MediaObject", "contentUrl": BASE + f"files/{a['slug']}.pdf", "encodingFormat": "application/pdf"},
            "publisher": ORG},
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
@@ -559,15 +559,16 @@ def build_activity(a, idx):
 </section>
 """
     write(f"activities/{a['slug']}/index.html",
-          head(r, f"{a['title']} | {SITE_NAME}", a["desc"], url, f"assets/og/{a['slug']}.png", ld, a["keywords"])
+          head(r, f"{a['title']} | {SITE_NAME}", a["desc"], url, f"assets/og/{a['slug']}.jpg", ld, a["keywords"])
           + header(r, "lib") + body + footer(r), r)
 
 
 LETTER_PARTS = [
-    ("i-pencil", "تتبّع بالقلم", "يمشي على الحرف المنقّط من نقطة البداية."),
-    ("i-letters", "تكرار وكتابة", "يكتب الحرف بنفسه عدة مرات بأشكاله."),
-    ("i-share", "توصيل", "يوصل الحرف بالصور والكلمات التي تبدأ به."),
-    ("i-search", "إيجاد الحرف وتلوينه", "يبحث عن الحرف بين الحروف ويلوّنه."),
+    ("i-pencil", "تتبّع بالقلم", "يبدأ من النقطة الحمراء ويتتبّع النقاط، ثم يكتب الحرف وحده."),
+    ("i-letters", "كرّر واكتب", "يكتب الحرف بنفسه في ست خانات."),
+    ("i-share", "وصّل أشكال الحرف", "يوصل كل شكل بمكانه: منفصل، أول الكلمة، وسطها، آخرها."),
+    ("i-search", "دوّر على الحرف ولوّنه", "يلوّن الحرف بين الحروف ويكتب كم مرة وجده."),
+    ("i-sparkle", "لعبة الحرف", "لعبة قصيرة في آخر الورقة تختم الدرس بمتعة."),
 ]
 POS = ["منفصل", "في أول الكلمة", "في وسطها", "في آخرها"]
 
@@ -611,7 +612,7 @@ def build_letters_hub():
   <div class="wrap about-hero" style="padding-top:16px">
     <div>
       <h1>الحروف الهجائية: ٢٨ ورقة عمل مجانية</h1>
-      <p class="muted" style="font-size:1.12rem">لكل حرف ورقة كاملة: تتبّع بالقلم، تكرار وكتابة، توصيل، وإيجاد الحرف وتلوينه. اتبعوا الخطة المقترحة: <b>حرف كل يومين</b>، فتنتهون من الحروف كلها في ٨ أسابيع.</p>
+      <p class="muted" style="font-size:1.12rem">لكل حرف ورقة كاملة: تتبّع بالقلم، كرّر واكتب، وصّل أشكال الحرف، دوّر عليه ولوّنه، ولعبة الحرف. اتبعوا الخطة المقترحة: <b>حرف كل يومين</b>، فتنتهون من الحروف كلها في ٨ أسابيع.</p>
       <div class="progress" data-progress>
         <div class="progress-top"><b data-progress-text>ما بدأتم بعد</b><button type="button" class="link-btn" data-progress-reset hidden>ابدأ من جديد</button></div>
         <div class="bar"><span data-progress-bar></span></div>
@@ -646,8 +647,8 @@ def build_letters_hub():
       <h2>الخطة المقترحة: حرف كل يومين</h2>
       <p class="muted">عشر دقائق في اليوم تكفي. الورقة الواحدة مقسومة على يومين حتى لا يتعب الطفل:</p>
       <ol class="howto">
-        <li><span><b>اليوم الأول:</b> قولوا صوت الحرف معًا، ثم تتبّع بالقلم وتكرار وكتابة.</span></li>
-        <li><span><b>اليوم الثاني:</b> توصيل، ثم إيجاد الحرف وتلوينه، واختموا بمراجعة الحرف السابق.</span></li>
+        <li><span><b>اليوم الأول:</b> قولوا صوت الحرف وأمثلته معًا، ثم تتبّع بالقلم، وكرّر واكتب.</span></li>
+        <li><span><b>اليوم الثاني:</b> وصّل أشكال الحرف، ودوّر عليه ولوّنه، ثم لعبة الحرف، واختموا بمراجعة الحرف السابق.</span></li>
         <li><span><b>آخر كل أسبوع:</b> اسألوه عن حروف الأسبوع بأمثلة من البيت، بدون ورق.</span></li>
       </ol>
       <div class="tip">
@@ -666,8 +667,8 @@ def build_letters_hub():
 """
     write("activities/letters/index.html",
           head(r, f"الحروف الهجائية للأطفال: 28 ورقة عمل PDF مجانية | {SITE_NAME}",
-               "28 ورقة عمل مجانية للحروف العربية من الألف إلى الياء: تتبّع، كتابة، توصيل، وتلوين. مع خطة مقترحة حرف كل يومين لأطفال 4–6 سنوات.",
-               url, "assets/og/letters.png", ld, "أوراق عمل الحروف العربية, الحروف الهجائية للأطفال PDF, تتبع الحروف العربية")
+               "28 ورقة عمل مجانية للحروف العربية من الألف إلى الياء: تتبّع، كتابة، أشكال الحرف، تلوين ولعبة. مع خطة مقترحة حرف كل يومين لأطفال 4–6 سنوات.",
+               url, "assets/og/letters.jpg", ld, "أوراق عمل الحروف العربية, الحروف الهجائية للأطفال PDF, تتبع الحروف العربية")
           + header(r, "lib") + body + footer(r), r)
 
 
@@ -681,7 +682,7 @@ def build_letter(l):
     url = f"{BASE}activities/letter-{l['slug']}/"
     short = l["name"]  # «حرف الجيم»
     title = letter_title(l)
-    desc = (f"ورقة عمل حرف {short} ({l['ch']}) مجانًا: تتبّع بالقلم، تكرار وكتابة، توصيل، وإيجاد الحرف وتلوينه. "
+    desc = (f"ورقة عمل حرف {short} ({l['ch']}) مجانًا: تتبّع بالقلم، كرّر واكتب، وصّل أشكال الحرف، دوّر عليه ولوّنه، ولعبة. "
             f"أمثلة: {'، '.join(l['examples'])}. الحرف {ar(l['n'])} من ٢٨ لأطفال 4–6 سنوات.")
     forms = "".join(f'<div><span class="f-ch">{f}</span><small>{p}</small></div>' for f, p in zip(l["forms"], POS))
     parts = "\n".join(f'        <div class="card part">{icon(ic, "x")}<h3>{t}</h3><p>{d}</p></div>' for ic, t, d in LETTER_PARTS)
@@ -695,7 +696,7 @@ def build_letter(l):
     near_tiles = "".join(letter_tile(r, x) for x in near)
     ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": title, "description": desc, "url": url,
            "inLanguage": "ar", "isAccessibleForFree": True, "learningResourceType": "Worksheet", "typicalAgeRange": "4-6",
-           "educationalLevel": "4–6 سنوات", "position": l["n"], "image": BASE + f"assets/og/{file}.png",
+           "educationalLevel": "4–6 سنوات", "position": l["n"], "image": BASE + f"assets/og/{file}.jpg",
            "isPartOf": {"@type": "CollectionPage", "name": "الحروف الهجائية", "url": BASE + "activities/letters/"},
            "encoding": {"@type": "MediaObject", "contentUrl": BASE + f"files/{file}.pdf", "encodingFormat": "application/pdf"},
            "publisher": ORG},
@@ -738,14 +739,14 @@ def build_letter(l):
 
 <section class="block paper">
   <div class="wrap">
-    <div class="sec-head center"><h2>وش في الورقة؟</h2><p>أربعة أنشطة في ورقة واحدة، مقسومة على يومين.</p></div>
-    <div class="grid g4 parts">
+    <div class="sec-head center"><h2>وش في الورقة؟</h2><p>خمسة أنشطة ونصيحة للأهل في ورقة واحدة، مقسومة على يومين.</p></div>
+    <div class="grid parts">
 {parts}
     </div>
     <div class="two-col" style="margin-top:34px">
       <ol class="howto">
-        <li><span><b>اليوم {ar(l['day_from'])}:</b> قولوا «{l['ch']}» وأمثلته معًا: {'، '.join(l['examples'])}. ثم تتبّع بالقلم وتكرار وكتابة.</span></li>
-        <li><span><b>اليوم {ar(l['day_to'])}:</b> توصيل، ثم إيجاد الحرف وتلوينه، واختموا بمراجعة {('حرف ' + prev_l['name']) if prev_l else 'الحرف من البداية'}.</span></li>
+        <li><span><b>اليوم {ar(l['day_from'])}:</b> قولوا «{l['ch']}» وأمثلته معًا: {'، '.join(l['examples'])}. ثم تتبّع بالقلم، وكرّر واكتب.</span></li>
+        <li><span><b>اليوم {ar(l['day_to'])}:</b> وصّل أشكال الحرف، ودوّر على الحرف ولوّنه، ثم لعبة الحرف، واختموا بمراجعة {('حرف ' + prev_l['name']) if prev_l else 'الحرف من البداية'}.</span></li>
       </ol>
       <div class="tip" style="margin-top:0">
         <img src="{r}assets/img/{'croissant' if i % 2 == 0 else 'tamra'}.webp" alt="" width="{241 if i % 2 == 0 else 233}" height="{298 if i % 2 == 0 else 271}" loading="lazy">
@@ -780,7 +781,7 @@ def build_letter(l):
 </section>
 """
     write(f"activities/letter-{l['slug']}/index.html",
-          head(r, f"{title} | {SITE_NAME}", desc, url, f"assets/og/{file}.png", ld,
+          head(r, f"{title} | {SITE_NAME}", desc, url, f"assets/og/{file}.jpg", ld,
                f"حرف {short}, ورقة عمل حرف {short}, تتبع حرف {short} PDF, حرف {l['ch']} للأطفال")
           + header(r, "lib") + body + footer(r), r)
 
@@ -845,7 +846,7 @@ def build_about():
     write("about/index.html",
           head(r, f"عن المشروع | {SITE_NAME}",
                "تعلّم مع كروسونة: مشروع تعليمي عربي لأطفال 4–8 سنوات مع مستر كروسونة وتمرة. فيديوهات قصيرة وأوراق عمل مجانية ونصائح للأهالي.",
-               BASE + "about/", "assets/og/site.png", ld)
+               BASE + "about/", "assets/og/site.jpg", ld)
           + header(r, "about") + body + footer(r), r)
 
 
@@ -862,7 +863,7 @@ def build_404():
   </div>
 </div></section>
 """
-    h = head(r, f"الصفحة غير موجودة | {SITE_NAME}", "الصفحة غير موجودة.", BASE, "assets/og/site.png").replace(
+    h = head(r, f"الصفحة غير موجودة | {SITE_NAME}", "الصفحة غير موجودة.", BASE, "assets/og/site.jpg").replace(
         "<meta charset=\"utf-8\">", "<meta charset=\"utf-8\">\n<meta name=\"robots\" content=\"noindex\">")
     write("404.html", h + header(r, "") + body + footer(r), r)
 
