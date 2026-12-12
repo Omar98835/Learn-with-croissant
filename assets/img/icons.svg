@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<!-- أيقونات تعلم مع كروسونة: رسم يدوي بالكود. اللون من currentColor والتعبئة من متغير fill -->
+<defs>
+<symbol id="i-letters" viewBox="0 0 48 48"><rect x="6" y="7" width="36" height="34" rx="9" fill="var(--fill,#FCEBC8)" stroke="currentColor" stroke-width="2.6" transform="rotate(-4 24 24)"/><path d="M13 19v5.5c0 4 2.5 6 6.5 6h9c4 0 6.5-2 6.5-6V19" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="36.5" r="2.6" fill="currentColor"/></symbol>
+
+<symbol id="i-numbers" viewBox="0 0 48 48"><ellipse cx="14" cy="27" rx="6.5" ry="10" fill="#8B4A1E" stroke="currentColor" stroke-width="2.4" transform="rotate(-14 14 27)"/><ellipse cx="25" cy="24" rx="6.5" ry="10" fill="#A55B26" stroke="currentColor" stroke-width="2.4"/><ellipse cx="36" cy="27" rx="6.5" ry="10" fill="#8B4A1E" stroke="currentColor" stroke-width="2.4" transform="rotate(14 36 27)"/><path d="M23 14.5c1-2 3-2.5 4-1.5M12 18c.5-2 2-3 3.5-2.5M34 18c.6-1.8 2.4-2.6 3.6-1.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+
+<symbol id="i-values" viewBox="0 0 48 48"><path d="M24 40C13 32 7 26 7 18.5 7 13 11 9.5 15.6 9.5c3.6 0 6.4 2 8.4 5 2-3 4.8-5 8.4-5C37 9.5 41 13 41 18.5 41 26 35 32 24 40z" fill="var(--fill,#F59E0B)" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M15 17.5c.4-2.4 2-3.6 4-3.8" fill="none" stroke="#FFF7E6" stroke-width="2.4" stroke-linecap="round"/></symbol>
+
+<symbol id="i-prewriting" viewBox="0 0 48 48"><path d="M5 33c4-7 7-7 10 0s6 7 9 0 6-7 9 0" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="1 5.2"/><path d="M27 31 39 9l5 2.8-12 21.7-6 2.7z" fill="var(--fill,#F59E0B)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="m36.5 13.5 5 2.8" stroke="currentColor" stroke-width="2.2"/></symbol>
+
+<symbol id="i-star" viewBox="0 0 48 48"><path d="m24 5.5 5.6 11.6 12.7 1.6-9.3 8.8 2.4 12.6L24 34l-11.4 6.1 2.4-12.6-9.3-8.8 12.7-1.6z" fill="var(--fill,#F59E0B)" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/></symbol>
+
+<symbol id="i-ear" viewBox="0 0 48 48"><path d="M16 19c0-7 5-12 11.5-12S39 12 39 19c0 5-3 7-5.5 9.5S30 33 30 36.5c0 3-2.5 5-5.5 5" fill="var(--fill,#FCEBC8)" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M22 20c0-3.5 2.5-6 5.5-6s5.5 2.5 5.5 5.5c0 2.5-2 3.5-3.5 4.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 15c-2 4-2 9 0 13M10.5 18c-1 2.5-1 5 0 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+
+<symbol id="i-download" viewBox="0 0 48 48"><path d="M24 7v22M15 21l9 9 9-9" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 30v6.5C8 39 10 41 12.5 41h23c2.5 0 4.5-2 4.5-4.5V30" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/></symbol>
+
+<symbol id="i-share" viewBox="0 0 48 48"><path d="M24 7.5C14.3 7.5 7 14.4 7 23c0 3.4 1.1 6.4 3 8.9L8 40.5l9-2.8c2.1.9 4.5 1.4 7 1.4 9.7 0 17-6.9 17-15.5S33.7 7.5 24 7.5z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="17" cy="23.5" r="2.4" fill="currentColor"/><circle cx="24" cy="23.5" r="2.4" fill="currentColor"/><circle cx="31" cy="23.5" r="2.4" fill="currentColor"/></symbol>
+
+<symbol id="i-camera" viewBox="0 0 48 48"><rect x="7" y="7" width="34" height="34" rx="10" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="24" cy="24" r="7.5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="34" cy="14" r="2.2" fill="currentColor"/></symbol>
+
+<symbol id="i-play" viewBox="0 0 48 48"><rect x="5" y="10" width="38" height="28" rx="9" fill="none" stroke="currentColor" stroke-width="3"/><path d="M20 17.5v13l11-6.5z" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+
+<symbol id="i-search" viewBox="0 0 48 48"><circle cx="21" cy="21" r="12" fill="none" stroke="currentColor" stroke-width="3.4"/><path d="m30 30 10 10" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></symbol>
+
+<symbol id="i-clock" viewBox="0 0 48 48"><circle cx="24" cy="25" r="16" fill="none" stroke="currentColor" stroke-width="3"/><path d="M24 16v9l6 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
+<symbol id="i-child" viewBox="0 0 48 48"><circle cx="24" cy="15" r="7.5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M11 41c1-8 6-13 13-13s12 5 13 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M18.5 10.5c2.5 1.6 7 2 11 .4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+
+<symbol id="i-print" viewBox="0 0 48 48"><path d="M14 18V7h20v11" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><rect x="6" y="18" width="36" height="16" rx="5" fill="none" stroke="currentColor" stroke-width="3"/><path d="M14 29h20v12H14z" fill="var(--fill,#FFFDF8)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><circle cx="35" cy="24" r="1.8" fill="currentColor"/></symbol>
+
+<symbol id="i-pencil" viewBox="0 0 48 48"><path d="m10 38 3-10L31 10l7 7-18 18z" fill="var(--fill,#F59E0B)" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="m27 14 7 7M13 28l7 7" stroke="currentColor" stroke-width="2.4"/></symbol>
+
+<symbol id="i-check" viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="var(--fill,#FCEBC8)" stroke="currentColor" stroke-width="2.8"/><path d="m16 24.5 5.5 5.5L32.5 18" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
+<symbol id="i-arrow" viewBox="0 0 48 48"><path d="M36 24H12M21 14 11 24l10 10" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+
+<symbol id="i-question" viewBox="0 0 48 48"><circle cx="24" cy="24" r="17" fill="var(--fill,#FCEBC8)" stroke="currentColor" stroke-width="2.8"/><path d="M18.5 19c.6-3.3 3-5.5 6-5.5 3.3 0 5.8 2.3 5.8 5.3 0 4.6-6 4.8-6 9.2" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><circle cx="24.3" cy="33.5" r="2.2" fill="currentColor"/></symbol>
+
+<symbol id="i-book" viewBox="0 0 48 48"><path d="M24 13c-4-3-10-4-17-3v26c7-1 13 0 17 3 4-3 10-4 17-3V10c-7-1-13 0-17 3z" fill="var(--fill,#FFFDF8)" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="M24 13v26" stroke="currentColor" stroke-width="2.6"/></symbol>
+
+<symbol id="i-sparkle" viewBox="0 0 48 48"><path d="M24 6c1.5 9 4 11.5 13 13-9 1.5-11.5 4-13 13-1.5-9-4-11.5-13-13 9-1.5 11.5-4 13-13z" fill="var(--fill,#F59E0B)" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M38 31c.6 3.4 1.6 4.4 5 5-3.4.6-4.4 1.6-5 5-.6-3.4-1.6-4.4-5-5 3.4-.6 4.4-1.6 5-5z" fill="currentColor"/></symbol>
+
+<symbol id="i-chevron" viewBox="0 0 48 48"><path d="m16 19 8 8 8-8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</defs>
+</svg>
