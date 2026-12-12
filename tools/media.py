@@ -9,7 +9,7 @@ import os, sys, subprocess, tempfile, base64
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(__file__))
-from build import ACTIVITIES, CATS, ROOT, SITE_NAME, LETTERS, LETTERS_READY, ar  # noqa: E402
+from build import ACTIVITIES, CATS, ROOT, SITE_NAME, LETTERS, LETTERS_READY, NUMBERS, NUMBERS_READY, FLASHCARDS, ar  # noqa: E402
 
 PREV = os.path.join(ROOT, "assets", "previews")
 OG = os.path.join(ROOT, "assets", "og")
@@ -34,7 +34,8 @@ def fallback(slug, out_png):
 def make_previews(strict):
     os.makedirs(PREV, exist_ok=True)
     missing = []
-    items = [a["slug"] for a in ACTIVITIES] + ([l["file"] for l in LETTERS] if LETTERS_READY else [])
+    items = [a["slug"] for a in ACTIVITIES] + ([l["file"] for l in LETTERS] if LETTERS_READY else []) + \
+        ([x["file"] for x in NUMBERS] + [FLASHCARDS] if NUMBERS_READY else [])
     for slug in items:
         a = {"slug": slug}
         pdf = os.path.join(ROOT, "files", a["slug"] + ".pdf")
@@ -92,6 +93,11 @@ def make_og():
     for a in ACTIVITIES:
         jobs.append((a["slug"], a["card"], f"{CATS[a['cat']]['name']} · {a['age']} · {a['time']}",
                      os.path.join(PREV, a["slug"] + ".webp")))
+    if NUMBERS_READY:
+        jobs.append(("numbers", "الأرقام ١–١٠: أوراق عمل وبطاقات", "رقم كل يومين · ٤–٦ سنوات", None))
+        for x in NUMBERS:
+            jobs.append((x["file"], f"الرقم {x['ch']} ({x['name']})", f"الرقم {x['ch']} من ١٠ · ٤–٦ سنوات",
+                         os.path.join(PREV, x["file"] + ".webp")))
     if LETTERS_READY:
         jobs.append(("letters", "الحروف الهجائية: ٢٨ ورقة عمل", "حرف كل يومين · 4–6 سنوات", None))
         for l in LETTERS:

@@ -10,6 +10,7 @@ import html, json, os, sys, datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from letters import LETTERS  # noqa: E402
+from numbers_data import NUMBERS, FLASHCARDS  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://omar98835.github.io/Learn-with-croissant/"
@@ -113,6 +114,11 @@ if LETTERS_READY:
     # ورقتا الباء والتاء القديمتان تُستبدلان بصفحات الحروف (نفس الروابط)
     ACTIVITIES = [a for a in ACTIVITIES if a["slug"] not in LETTER_FILES]
     FEATURED = ["starts-with-ba", "count-dates-1-5", "thank-you-stars"]
+
+# ===== الأرقام ١–١٠: تُنشر فقط عندما تكتمل ملفات الأرقام العشرة + البطاقات =====
+NUMBER_FILES = [x["file"] for x in NUMBERS] + [FLASHCARDS]
+NUMBERS_PRESENT = [f for f in NUMBER_FILES if os.path.isfile(os.path.join(ROOT, "files", f + ".pdf"))]
+NUMBERS_READY = len(NUMBERS_PRESENT) == len(NUMBER_FILES)
 
 FAQ = [
     ("هل الأنشطة مجانية فعلًا؟", "نعم، كل أوراق العمل مجانية بالكامل، بدون تسجيل وبدون بريد إلكتروني. اضغط «حمّل» واطبع."),
@@ -265,9 +271,11 @@ _UNUSED_BLOB = """<svg class="blob" viewBox="0 0 400 380" aria-hidden="true"><pa
 
 def build_home():
     r = ""
-    counts = {k: sum(1 for a in ACTIVITIES if a["cat"] == k) + (28 if (k == "letters" and LETTERS_READY) else 0) for k in CATS}
-    cat_href = lambda k: "activities/letters/" if (k == "letters" and LETTERS_READY) else f"activities/?cat={k}"
-    total = len(ACTIVITIES) + (28 if LETTERS_READY else 0)
+    extra = {"letters": 28 if LETTERS_READY else 0, "numbers": 11 if NUMBERS_READY else 0}
+    counts = {k: sum(1 for a in ACTIVITIES if a["cat"] == k) + extra.get(k, 0) for k in CATS}
+    hubs = {"letters": LETTERS_READY, "numbers": NUMBERS_READY}
+    cat_href = lambda k: f"activities/{k}/" if hubs.get(k) else f"activities/?cat={k}"
+    total = len(ACTIVITIES) + sum(extra.values())
     cats = "\n".join(f"""      <a class="card cat" href="{cat_href(k)}">
         <span class="cat-img"><img src="assets/img/scenes/{k}-480.webp" srcset="assets/img/scenes/{k}-480.webp 480w, assets/img/scenes/{k}-800.webp 800w" sizes="(max-width:600px) 46vw, 260px" alt="" width="480" height="360" loading="lazy" decoding="async"></span>
         <h3><span class="badge">{icon(c['icon'], 'x')}</span>{c['name']}</h3>
@@ -444,7 +452,7 @@ def build_library():
     <div class="grid g3" data-library>
 {cards}
     </div>
-{library_letters_section(r)}
+{library_letters_section(r)}{library_numbers_section(r)}
     <div class="empty" data-empty hidden>
       <img src="../assets/img/croissant.webp" alt="" width="241" height="298" loading="lazy">
       <h2>ما لقينا نشاطًا بهذا الاسم</h2>
@@ -575,7 +583,7 @@ POS = ["منفصل", "في أول الكلمة", "في وسطها", "في آخر
 
 def letter_tile(r, l, cls="ltile"):
     search = " ".join([l["ch"], l["name"], l["name"][2:], "حرف " + l["name"][2:], l["slug"], *l["examples"]])
-    return (f'<a class="{cls}" href="{r}activities/letter-{l["slug"]}/" data-cat="letters" data-kind="letter" '
+    return (f'<a class="{cls}" href="{r}activities/letter-{l["slug"]}/" data-cat="letters" data-group="letters" '
             f'data-slug="{l["slug"]}" data-ch="{l["ch"]}" data-search="{E(search)}">'
             f'<span class="lt-n">{ar(l["n"])}</span><span class="lt-ch">{l["ch"]}</span>'
             f'<span class="lt-name">{l["name"]}</span><span class="lt-ex">{l["examples"][0]}</span>'
@@ -613,7 +621,7 @@ def build_letters_hub():
     <div>
       <h1>الحروف الهجائية: ٢٨ ورقة عمل مجانية</h1>
       <p class="muted" style="font-size:1.12rem">لكل حرف ورقة كاملة: تتبّع بالقلم، كرّر واكتب، وصّل أشكال الحرف، دوّر عليه ولوّنه، ولعبة الحرف. اتبعوا الخطة المقترحة: <b>حرف كل يومين</b>، فتنتهون من الحروف كلها في ٨ أسابيع.</p>
-      <div class="progress" data-progress>
+      <div class="progress" data-progress data-unit="حرفًا" data-start="ما بدأتم بعد. ابدأوا بحرف الألف!" data-all="أنهيتم الحروف كلها، أبطال!" data-next="الحرف التالي: " data-first="ابدأوا بحرف ">
         <div class="progress-top"><b data-progress-text>ما بدأتم بعد</b><button type="button" class="link-btn" data-progress-reset hidden>ابدأ من جديد</button></div>
         <div class="bar"><span data-progress-bar></span></div>
         <a class="btn sm" href="#" data-next-letter hidden>الحرف التالي{icon('i-arrow')}</a>
@@ -627,14 +635,14 @@ def build_letters_hub():
     <div class="toolbar" style="margin-top:0">
       <div class="search">
         {icon('i-search')}
-        <input id="lq" type="search" aria-label="ابحث عن حرف" placeholder="ابحث بالحرف أو اسمه أو مثال: ب، الجيم، فيل…" autocomplete="off" enterkeyhint="search">
+        <input id="lq" data-hub-search type="search" aria-label="ابحث عن حرف" placeholder="ابحث بالحرف أو اسمه أو مثال: ب، الجيم، فيل…" autocomplete="off" enterkeyhint="search">
       </div>
     </div>
-    <p class="result-count" data-lcount aria-live="polite"></p>
-    <div class="letters-grid" data-letters>
+    <p class="result-count" data-hub-count aria-live="polite"></p>
+    <div class="letters-grid" data-hub="letters" data-total="28" data-unit="حرفًا">
 {tiles}
     </div>
-    <div class="empty" data-lempty hidden>
+    <div class="empty" data-hub-empty hidden>
       <img src="{r}assets/img/croissant.webp" alt="" width="241" height="298" loading="lazy">
       <h2>ما لقينا حرفًا بهذا الاسم</h2>
       <p class="muted">جرّب كتابة الحرف نفسه، مثل «ج»، أو اسمه «الجيم».</p>
@@ -732,7 +740,7 @@ def build_letter(l):
         <a class="btn lg" href="{pdf}" download="{file}-karousona.pdf">{icon('i-download')}حمّل ورقة الحرف</a>
         <a class="btn lg green" href="#" data-wa="ورقة عمل مجانية لحرف {short} ({l['ch']}) لطفلك:" data-url="{url}">{icon('i-share')}شارك على واتساب</a>
       </div>
-      <button type="button" class="done-toggle" data-done-toggle="{l['slug']}" aria-pressed="false">{icon('i-check')}<span>أنهينا حرف {short}</span></button>
+      <button type="button" class="done-toggle" data-done-toggle="{l['slug']}" data-group="letters" aria-pressed="false">{icon('i-check')}<span>أنهينا حرف {short}</span></button>
     </div>
   </div>
 </section>
@@ -791,12 +799,274 @@ def library_letters_section(r):
         return ""
     tiles = "\n".join("      " + letter_tile(r, l) for l in LETTERS)
     return f"""
-    <div class="lib-letters" data-lib-letters>
+    <div class="lib-letters" data-lib-group>
       <div class="sec-head" style="margin-top:44px">
         <div><h2>الحروف الهجائية ({ar(28)} حرفًا)</h2><p>ورقة كاملة لكل حرف، وخطة مقترحة: حرف كل يومين.</p></div>
         <a class="link-more" href="{r}activities/letters/">صفحة الحروف والخطة{icon('i-arrow')}</a>
       </div>
-      <div class="letters-grid" data-library-letters>
+      <div class="letters-grid" data-library-group="letters" data-total="28" data-unit="حرفًا">
+{tiles}
+      </div>
+    </div>"""
+
+
+# ===================== الأرقام ١–١٠ =====================
+NUMBER_PARTS = [
+    ("i-pencil", "تتبّع الرقم", "يتتبّع الرقم بالقلم من نقطة البداية، ثم يكتبه وحده."),
+    ("i-numbers", "عدّ ولوّن", "يعدّ الأشياء ويلوّن العدد المطلوب منها."),
+    ("i-share", "وصّل", "يوصل الرقم بالمجموعة التي فيها نفس العدد."),
+    ("i-search", "دوّر على الرقم", "يبحث عن الرقم بين الأرقام ويلوّنه."),
+]
+
+
+def number_tile(r, x, cls="ltile ntile"):
+    search = " ".join([x["ch"], str(x["n"]), x["name"], *x["alts"], "رقم " + x["name"], "الرقم " + x["name"], x["example"]])
+    return (f'<a class="{cls}" href="{r}activities/number-{x["n"]}/" data-cat="numbers" data-group="numbers" '
+            f'data-slug="{x["slug"]}" data-ch="{x["ch"]}" data-search="{E(search)}">'
+            f'<span class="lt-ch">{x["ch"]}</span><span class="lt-name">{x["name"]}</span>'
+            f'<span class="dots" aria-hidden="true">{"<i></i>" * x["n"]}</span>'
+            f'<span class="lt-day">اليوم {ar(x["day_from"])}–{ar(x["day_to"])}</span>'
+            f'<span class="lt-done" aria-hidden="true">{icon("i-check")}</span></a>')
+
+
+def pdf_pages(name):
+    import subprocess
+    try:
+        out = subprocess.run(["pdfinfo", os.path.join(ROOT, "files", name + ".pdf")], capture_output=True, text=True).stdout
+        return int(next(l.split()[-1] for l in out.splitlines() if l.startswith("Pages:")))
+    except Exception:
+        return 0
+
+
+def flashcards_box(r, heading="h2"):
+    pages = pdf_pages(FLASHCARDS)
+    pages_txt = f"{ar(pages)} {'صفحة' if pages == 1 or pages > 10 else 'صفحات'} A4" if pages else "A4"
+    return f"""<div class="flash">
+      <a class="flash-img" href="{r}files/{FLASHCARDS}.pdf" target="_blank" rel="noopener" aria-label="افتح البطاقات">
+        <img src="{r}assets/previews/{FLASHCARDS}.webp" alt="معاينة بطاقات الأرقام ١–١٠" width="480" height="679" loading="lazy">
+      </a>
+      <div>
+        <span class="tag">{icon('i-print')}للطباعة والقص</span>
+        <{heading}>بطاقات الأرقام ١–١٠</{heading}>
+        <p class="muted">بطاقات تعليمية تطبعونها وتقصّونها: رقم وعدّه في كل بطاقة. استعملوها للعب الذاكرة، والترتيب من ١ إلى ١٠، و«وين الرقم؟».</p>
+        <ul class="learn">
+          <li>{icon('i-check')}<span>اطبعوها على ورق مقوّى إن وُجد ({pages_txt}).</span></li>
+          <li>{icon('i-check')}<span>قصّوا على الخطوط، وخلّوا طفلكم يرتّبها من ١ إلى ١٠.</span></li>
+          <li>{icon('i-check')}<span>اقلبوها والعبوا «طابق الرقم مع العدد».</span></li>
+        </ul>
+        <div class="btns" style="margin-top:16px"><a class="btn" href="{r}files/{FLASHCARDS}.pdf" download="{FLASHCARDS}-karousona.pdf">{icon('i-download')}حمّل البطاقات</a></div>
+      </div>
+    </div>"""
+
+
+def build_numbers_hub():
+    r = "../../"
+    tiles = "\n".join("      " + number_tile(r, x) for x in NUMBERS)
+    url = BASE + "activities/numbers/"
+    ld = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "الأرقام ١–١٠: أوراق عمل وبطاقات", "url": url,
+           "inLanguage": "ar", "hasPart": [{"@type": "LearningResource", "name": number_title(x),
+                                            "url": f"{BASE}activities/number-{x['n']}/"} for x in NUMBERS]},
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE},
+              {"@type": "ListItem", "position": 2, "name": "الأنشطة", "item": BASE + "activities/"},
+              {"@type": "ListItem", "position": 3, "name": "الأرقام ١–١٠", "item": url}]}]
+    body = f"""
+<nav class="wrap crumbs" aria-label="مسار التنقل"><ol>
+  <li><a href="{r}">الرئيسية</a></li><li><a href="{r}activities/">الأنشطة</a></li><li aria-current="page">الأرقام ١–١٠</li>
+</ol></nav>
+<section>
+  <div class="wrap about-hero" style="padding-top:16px">
+    <div>
+      <h1>الأرقام من ١ إلى ١٠: أوراق عمل وبطاقات مجانية</h1>
+      <p class="muted" style="font-size:1.12rem">لكل رقم ورقة كاملة: تتبّع الرقم، عدّ ولوّن، وصّل، ودوّر على الرقم. ومعها بطاقات تعليمية للطباعة والقص. الخطة المقترحة: <b>رقم كل يومين</b>، فتنتهون في ٣ أسابيع.</p>
+      <div class="progress" data-progress data-unit="أرقام" data-start="ما بدأتم بعد. ابدأوا بالرقم ١!" data-all="أنهيتم الأرقام كلها، أبطال!" data-next="الرقم التالي: " data-first="ابدأوا بالرقم ">
+        <div class="progress-top"><b data-progress-text>ما بدأتم بعد</b><button type="button" class="link-btn" data-progress-reset hidden>ابدأ من جديد</button></div>
+        <div class="bar"><span data-progress-bar></span></div>
+        <a class="btn sm" href="#" data-next-letter hidden>الرقم التالي{icon('i-arrow')}</a>
+      </div>
+    </div>
+    <img class="scene" src="{r}assets/img/scenes/numbers-800.webp" srcset="{r}assets/img/scenes/numbers-480.webp 480w, {r}assets/img/scenes/numbers-800.webp 800w" sizes="(max-width:820px) 92vw, 420px" alt="كروسونة وتمرة يعدّان التمرات في السلال" width="800" height="569">
+  </div>
+</section>
+<section class="block" style="padding-top:20px">
+  <div class="wrap">
+    <div class="toolbar" style="margin-top:0">
+      <div class="search">
+        {icon('i-search')}
+        <input id="nq" data-hub-search type="search" aria-label="ابحث عن رقم" placeholder="ابحث بالرقم أو اسمه: ٣، 7، خمسة…" autocomplete="off" enterkeyhint="search" inputmode="search">
+      </div>
+    </div>
+    <p class="result-count" data-hub-count aria-live="polite"></p>
+    <div class="letters-grid numbers-grid" data-hub="numbers" data-total="10" data-unit="أرقام">
+{tiles}
+    </div>
+    <div class="empty" data-hub-empty hidden>
+      <img src="{r}assets/img/tamra.webp" alt="" width="233" height="271" loading="lazy">
+      <h2>ما لقينا رقمًا بهذا الاسم</h2>
+      <p class="muted">جرّب كتابة الرقم نفسه، مثل «٤» أو «4»، أو اسمه «أربعة».</p>
+    </div>
+  </div>
+</section>
+<section class="block paper" id="flashcards">
+  <div class="wrap">
+    {flashcards_box(r)}
+  </div>
+</section>
+<section class="block" id="plan">
+  <div class="wrap two-col">
+    <div>
+      <h2>الخطة المقترحة: رقم كل يومين</h2>
+      <ol class="howto">
+        <li><span><b>اليوم الأول:</b> عدّوا أشياء حقيقية من البيت بنفس الرقم، ثم تتبّع الرقم، وعدّ ولوّن.</span></li>
+        <li><span><b>اليوم الثاني:</b> وصّل، ودوّر على الرقم، ثم العبوا بالبطاقات: رتّبوها حتى الرقم الجديد.</span></li>
+        <li><span><b>آخر كل أسبوع:</b> لعبة الذاكرة بالبطاقات بالأرقام التي تعلّمها.</span></li>
+      </ol>
+    </div>
+    <div class="tip" style="margin-top:0">
+      <img src="{r}assets/img/croissant.webp" alt="" width="241" height="298" loading="lazy">
+      <p><b>نصيحة مستر كروسونة</b>العدّ باللمس أسهل: خلّوا طفلكم يحرّك كل شيء وهو يعدّه حتى لا يعدّ نفس الشيء مرتين.</p>
+    </div>
+  </div>
+</section>
+"""
+    write("activities/numbers/index.html",
+          head(r, f"الأرقام ١ إلى ١٠ للأطفال: أوراق عمل وبطاقات PDF مجانية | {SITE_NAME}",
+               "أوراق عمل مجانية للأرقام من ١ إلى ١٠: تتبّع، عدّ وتلوين، توصيل، وإيجاد الرقم، مع بطاقات تعليمية للطباعة والقص. لأطفال 4–6 سنوات.",
+               url, "assets/og/numbers.jpg", ld, "أوراق عمل الأرقام للأطفال, الأرقام من 1 إلى 10 PDF, بطاقات أرقام للطباعة")
+          + header(r, "lib") + body + footer(r), r)
+
+
+def number_title(x):
+    return f"ورقة عمل الرقم {x['ch']} ({x['name']}) للأطفال PDF مجانًا"
+
+
+def build_number(x):
+    r = "../../"
+    i = x["n"] - 1
+    prev_x = NUMBERS[i - 1] if i > 0 else None
+    next_x = NUMBERS[i + 1] if i < 9 else None
+    file = x["file"]
+    pdf = f"{r}files/{file}.pdf"
+    url = f"{BASE}activities/number-{x['n']}/"
+    title = number_title(x)
+    desc = f"ورقة عمل الرقم {x['ch']} ({x['name']}) مجانًا: تتبّع الرقم، عدّ ولوّن، وصّل، ودوّر على الرقم. الرقم {x['ch']} من ١٠ لأطفال 4–6 سنوات."
+    parts = "\n".join(f'        <div class="card part">{icon(ic, "x")}<h3>{t}</h3><p>{d}</p></div>' for ic, t, d in NUMBER_PARTS)
+    nav_prev = (f'<a class="lnav prev" href="{r}activities/number-{prev_x["n"]}/" rel="prev"><small>الرقم السابق</small>'
+                f'<b>{prev_x["ch"]}</b><span>{prev_x["name"]}</span></a>') if prev_x else '<span></span>'
+    nav_next = (f'<a class="lnav next" href="{r}activities/number-{next_x["n"]}/" rel="next"><small>الرقم التالي</small>'
+                f'<b>{next_x["ch"]}</b><span>{next_x["name"]}</span></a>') if next_x else \
+               f'<a class="lnav next" href="{r}activities/numbers/#flashcards"><small>أنهيتم الأرقام!</small><b>{icon("i-star")}</b><span>العبوا بالبطاقات</span></a>'
+    others = "".join(number_tile(r, y) for y in NUMBERS if y["n"] != x["n"])
+    ld = [{"@context": "https://schema.org", "@type": "LearningResource", "name": title, "description": desc, "url": url,
+           "inLanguage": "ar", "isAccessibleForFree": True, "learningResourceType": "Worksheet", "typicalAgeRange": "4-6",
+           "educationalLevel": "4–6 سنوات", "position": x["n"], "image": BASE + f"assets/og/{file}.jpg",
+           "isPartOf": {"@type": "CollectionPage", "name": "الأرقام ١–١٠", "url": BASE + "activities/numbers/"},
+           "encoding": {"@type": "MediaObject", "contentUrl": BASE + f"files/{file}.pdf", "encodingFormat": "application/pdf"},
+           "publisher": ORG},
+          {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "الرئيسية", "item": BASE},
+              {"@type": "ListItem", "position": 2, "name": "الأرقام ١–١٠", "item": BASE + "activities/numbers/"},
+              {"@type": "ListItem", "position": 3, "name": f"الرقم {x['ch']}", "item": url}]}]
+    body = f"""
+<nav class="wrap crumbs" aria-label="مسار التنقل"><ol>
+  <li><a href="{r}">الرئيسية</a></li><li><a href="{r}activities/">الأنشطة</a></li><li><a href="{r}activities/numbers/">الأرقام ١–١٠</a></li><li aria-current="page">الرقم {x['ch']}</li>
+</ol></nav>
+<section>
+  <div class="wrap act-hero">
+    <a class="preview" href="{pdf}" target="_blank" rel="noopener" aria-label="افتح ورقة العمل كاملة">
+      <img src="{r}assets/previews/{file}-lg.webp" alt="معاينة ورقة عمل الرقم {x['ch']}" width="900" height="1273" fetchpriority="high">
+      <span class="zoom">{icon('i-search')}افتح بالحجم الكامل</span>
+    </a>
+    <div>
+      <a class="tag" href="{r}activities/numbers/" style="text-decoration:none">{icon('i-numbers')}الرقم {x['ch']} من ١٠</a>
+      <h1 style="font-size:clamp(1.8rem,4.4vw,2.5rem);margin-top:10px">{E(title)}</h1>
+      <div class="letter-box number-box">
+        <div class="big-ch" aria-hidden="true">{x['ch']}</div>
+        <div class="num-info">
+          <b>{x['name']}</b>
+          <span class="dots big" aria-label="{x['example']}">{"<i></i>" * x['n']}</span>
+          <small>{x['example']}</small>
+        </div>
+      </div>
+      <ul class="facts">
+        <li>{icon('i-child')}<span><small>العمر</small>4–6 سنوات</span></li>
+        <li>{icon('i-clock')}<span><small>المدة</small>يومان × 10 دقائق</span></li>
+        <li>{icon('i-print')}<span><small>الطباعة</small>A4 أبيض وأسود</span></li>
+        <li>{icon('i-pencil')}<span><small>تحتاج</small>قلم رصاص وألوان</span></li>
+      </ul>
+      <div class="btns">
+        <a class="btn lg" href="{pdf}" download="{file}-karousona.pdf">{icon('i-download')}حمّل ورقة الرقم</a>
+        <a class="btn lg green" href="#" data-wa="ورقة عمل مجانية للرقم {x['ch']} لطفلك:" data-url="{url}">{icon('i-share')}شارك على واتساب</a>
+      </div>
+      <button type="button" class="done-toggle" data-done-toggle="{x['slug']}" data-group="numbers" aria-pressed="false">{icon('i-check')}<span>أنهينا الرقم {x['ch']}</span></button>
+    </div>
+  </div>
+</section>
+
+<section class="block paper">
+  <div class="wrap">
+    <div class="sec-head center"><h2>وش في الورقة؟</h2><p>أربعة أنشطة في ورقة واحدة، مقسومة على يومين.</p></div>
+    <div class="grid g4 parts">
+{parts}
+    </div>
+    <div class="two-col" style="margin-top:34px">
+      <ol class="howto">
+        <li><span><b>اليوم {ar(x['day_from'])}:</b> عدّوا {x['example']} أو أي أشياء من البيت حتى {x['ch']}، ثم تتبّع الرقم، وعدّ ولوّن.</span></li>
+        <li><span><b>اليوم {ar(x['day_to'])}:</b> وصّل، ودوّر على الرقم، ثم رتّبوا بطاقات الأرقام من ١ إلى {x['ch']}.</span></li>
+      </ol>
+      <div class="tip" style="margin-top:0">
+        <img src="{r}assets/img/{'tamra' if i % 2 == 0 else 'croissant'}.webp" alt="" width="{233 if i % 2 == 0 else 241}" height="{271 if i % 2 == 0 else 298}" loading="lazy">
+        <p><b>نصيحة {'تمرة' if i % 2 == 0 else 'مستر كروسونة'}</b>اطلبوا من طفلكم يجيب {x['example'].replace('تمرة واحدة', 'شيئًا واحدًا')} من المطبخ ويعدّها بصوت عالٍ.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <nav class="letter-nav" aria-label="التنقل بين الأرقام">
+      {nav_prev}
+      <a class="lnav all" href="{r}activities/numbers/"><small>كل الأرقام</small><b>{icon('i-numbers')}</b><span>١–١٠</span></a>
+      {nav_next}
+    </nav>
+  </div>
+</section>
+
+<section class="block paper">
+  <div class="wrap">{flashcards_box(r)}</div>
+</section>
+
+<section class="block" style="padding-top:0">
+  <div class="wrap">
+    <div class="sec-head center"><h2>شاهدوا الفيديو مع كروسونة</h2></div>
+    <div class="video-slot" data-youtube-id=""></div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>أرقام ثانية</h2></div><a class="link-more" href="{r}activities/numbers/">كل الأرقام{icon('i-arrow')}</a></div>
+    <div class="letters-grid small numbers-grid">{others}</div>
+  </div>
+</section>
+"""
+    write(f"activities/number-{x['n']}/index.html",
+          head(r, f"{title} | {SITE_NAME}", desc, url, f"assets/og/{file}.jpg", ld,
+               f"الرقم {x['n']}, ورقة عمل الرقم {x['name']}, تتبع الرقم {x['ch']} PDF, رقم {x['name']} للأطفال")
+          + header(r, "lib") + body + footer(r), r)
+
+
+def library_numbers_section(r):
+    if not NUMBERS_READY:
+        return ""
+    tiles = "\n".join("      " + number_tile(r, x) for x in NUMBERS)
+    return f"""
+    <div class="lib-letters" data-lib-group>
+      <div class="sec-head" style="margin-top:44px">
+        <div><h2>الأرقام ١–١٠</h2><p>ورقة لكل رقم، وبطاقات تعليمية للطباعة والقص.</p></div>
+        <a class="link-more" href="{r}activities/numbers/">صفحة الأرقام والبطاقات{icon('i-arrow')}</a>
+      </div>
+      <div class="letters-grid numbers-grid" data-library-group="numbers" data-total="10" data-unit="أرقام">
 {tiles}
       </div>
     </div>"""
@@ -870,7 +1140,8 @@ def build_404():
 
 def build_sitemap():
     urls = [("", "1.0"), ("activities/", "0.9")] + [(f"activities/{a['slug']}/", "0.8") for a in ACTIVITIES] + \
-        ([("activities/letters/", "0.9")] + [(f"activities/letter-{l['slug']}/", "0.7") for l in LETTERS] if LETTERS_READY else []) + [("about/", "0.5")]
+        ([("activities/letters/", "0.9")] + [(f"activities/letter-{l['slug']}/", "0.7") for l in LETTERS] if LETTERS_READY else []) + \
+        ([("activities/numbers/", "0.9")] + [(f"activities/number-{x['n']}/", "0.7") for x in NUMBERS] if NUMBERS_READY else []) + [("about/", "0.5")]
     items = "\n".join(f"  <url><loc>{BASE}{u}</loc><lastmod>{TODAY}</lastmod><priority>{p}</priority></url>" for u, p in urls)
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{items}\n</urlset>\n')
@@ -886,7 +1157,13 @@ if __name__ == "__main__":
         build_letters_hub()
         for l in LETTERS:
             build_letter(l)
+    if NUMBERS_READY:
+        build_numbers_hub()
+        for x in NUMBERS:
+            build_number(x)
     missing = [a["slug"] for a in ACTIVITIES if not os.path.isfile(os.path.join(ROOT, "files", a["slug"] + ".pdf"))]
     print("built", len(ACTIVITIES), "activities", "| missing PDFs:", missing or "none")
+    nwait = [f for f in NUMBER_FILES if f not in NUMBERS_PRESENT]
+    print(f"numbers: {len(NUMBERS_PRESENT)}/{len(NUMBER_FILES)} present ->", "PUBLISHED (hub + 10 pages + flashcards)" if NUMBERS_READY else "NOT published, waiting for: " + ", ".join(nwait))
     waiting = [l["file"] for l in LETTERS if l not in LETTERS_PRESENT]
     print(f"letters: {len(LETTERS_PRESENT)}/28 present ->", "PUBLISHED (hub + 28 pages)" if LETTERS_READY else "NOT published, waiting for: " + ", ".join(waiting))
