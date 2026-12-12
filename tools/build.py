@@ -124,7 +124,7 @@ def head(r, title, desc, url, og, extra_ld=None, keywords=None, preload_hero=Fal
     for block in (extra_ld or []):
         ld += f'<script type="application/ld+json">{json.dumps(block, ensure_ascii=False)}</script>\n'
     kw = f'<meta name="keywords" content="{E(keywords)}">\n' if keywords else ""
-    pre = f'<link rel="preload" as="image" href="{r}assets/img/characters.webp" fetchpriority="high">\n' if preload_hero else ""
+    pre = f'<link rel="preload" as="image" href="{r}assets/img/scenes/hero-1200.webp" imagesrcset="{r}assets/img/scenes/hero-720.webp 720w, {r}assets/img/scenes/hero-1200.webp 1200w" imagesizes="(max-width:820px) 92vw, 520px" fetchpriority="high">\n' if preload_hero else ""
     return f"""<!doctype html>
 <html lang="ar" dir="rtl">
 <head>
@@ -235,15 +235,15 @@ def write(path, content, r):
 ORG = {"@type": "Organization", "name": SITE_NAME, "url": BASE, "logo": BASE + "assets/img/apple-touch-icon.png",
        "sameAs": ["https://www.instagram.com/learn.with.croissant/"]}
 
-BLOB = """<svg class="blob" viewBox="0 0 400 380" aria-hidden="true"><path d="M206 18c62-6 128 26 160 82s24 132-10 184-98 82-164 78S60 326 32 268 2 140 44 88 144 24 206 18z" fill="#F59E0B" stroke="#7C4A21" stroke-width="6"/><path d="M70 120c10-28 34-50 64-62" fill="none" stroke="#FFF7E6" stroke-width="10" stroke-linecap="round" opacity=".55"/><circle cx="330" cy="70" r="7" fill="#7C4A21"/><circle cx="352" cy="96" r="4" fill="#7C4A21"/></svg>"""
+_UNUSED_BLOB = """<svg class="blob" viewBox="0 0 400 380" aria-hidden="true"><path d="M206 18c62-6 128 26 160 82s24 132-10 184-98 82-164 78S60 326 32 268 2 140 44 88 144 24 206 18z" fill="#F59E0B" stroke="#7C4A21" stroke-width="6"/><path d="M70 120c10-28 34-50 64-62" fill="none" stroke="#FFF7E6" stroke-width="10" stroke-linecap="round" opacity=".55"/><circle cx="330" cy="70" r="7" fill="#7C4A21"/><circle cx="352" cy="96" r="4" fill="#7C4A21"/></svg>"""
 
 
 def build_home():
     r = ""
     counts = {k: sum(1 for a in ACTIVITIES if a["cat"] == k) for k in CATS}
     cats = "\n".join(f"""      <a class="card cat" href="activities/?cat={k}">
-        <span class="badge">{icon(c['icon'], 'x')}</span>
-        <h3>{c['name']}</h3>
+        <span class="cat-img"><img src="assets/img/scenes/{k}-480.webp" srcset="assets/img/scenes/{k}-480.webp 480w, assets/img/scenes/{k}-800.webp 800w" sizes="(max-width:600px) 46vw, 260px" alt="" width="480" height="360" loading="lazy" decoding="async"></span>
+        <h3><span class="badge">{icon(c['icon'], 'x')}</span>{c['name']}</h3>
         <p>{c['desc']}</p>
         <span class="count">{counts[k]} {'نشاط' if counts[k] == 1 else 'أنشطة'}</span>
       </a>""" for k, c in CATS.items())
@@ -278,11 +278,9 @@ def build_home():
       </ul>
     </div>
     <div class="hero-art">
-      {BLOB}
-      <img class="chars" src="assets/img/characters.webp" alt="مستر كروسونة وصديقته تمرة يلوّحان" width="455" height="298" fetchpriority="high">
+      <img class="scene" src="assets/img/scenes/hero-1200.webp" srcset="assets/img/scenes/hero-720.webp 720w, assets/img/scenes/hero-1200.webp 1200w" sizes="(max-width:820px) 92vw, 520px" alt="مستر كروسونة وتمرة يلوّحان في الصف بين مكعبات الحروف والكتب" width="1200" height="862" fetchpriority="high">
       <span class="tile t1" aria-hidden="true">ب</span>
       <span class="tile t2" aria-hidden="true">ت</span>
-      <span class="tile t3" aria-hidden="true">٣</span>
     </div>
   </div>
 </section>
@@ -529,7 +527,7 @@ def build_about():
       <p style="font-size:1.15rem">مشروع تعليمي عربي للأطفال من 4 إلى 8 سنوات، بلهجة قريبة من الخليج. يقدّمه <strong>مستر كروسونة</strong>، كروسون معلّم مرح، وصديقته <strong>تمرة</strong>.</p>
       <p class="muted">نؤمن أن التعلّم في البيت يكون أجمل حين يكون قصيرًا وممتعًا وبدون ضغط: فيديو قصير، ورقة واحدة، وعشر دقائق من اللعب.</p>
     </div>
-    <img src="../assets/img/characters.webp" alt="مستر كروسونة وتمرة" width="455" height="298">
+    <img class="scene" src="../assets/img/scenes/values-800.webp" srcset="../assets/img/scenes/values-480.webp 480w, ../assets/img/scenes/values-800.webp 800w" sizes="(max-width:820px) 92vw, 420px" alt="مستر كروسونة وتمرة يتقاسمان كرواسون" width="800" height="533">
   </div>
 </section>
 <section class="block paper">

@@ -61,14 +61,14 @@ def og_html(title, sub, preview=None):
     f = lambda w, sub="arabic": data_uri(os.path.join(FONTS, f"tajawal-{sub}-{w}-normal.woff2"), "font/woff2")
     chars = data_uri(os.path.join(IMG, "characters.webp"), "image/webp")
     left = (f'<div class="sheet"><img src="{data_uri(preview, "image/webp")}"></div>' if preview
-            else f'<img class="big" src="{chars}">')
+            else f'<img class="hero" src="{data_uri(os.path.join(IMG, "scenes", "hero-720.webp"), "image/webp")}">')
     small_chars = f'<img class="mini" src="{chars}">' if preview else ""
     return f"""<html dir="rtl"><head><style>
 @font-face{{font-family:T;font-weight:800;src:url({f(800)})}}@font-face{{font-family:T;font-weight:700;src:url({f(700)})}}
 @font-face{{font-family:L;font-weight:800;src:url({f(800,"latin")})}}@font-face{{font-family:L;font-weight:700;src:url({f(700,"latin")})}}
 body{{margin:0;width:1200px;height:630px;background:#FFF7E6;font-family:L,T;color:#7C4A21;position:relative;overflow:hidden}}
 .band{{position:absolute;left:0;top:0;bottom:0;width:470px;background:#F59E0B;border-right:8px solid #7C4A21}}
-.txt{{position:absolute;right:70px;top:0;bottom:0;width:600px;display:flex;flex-direction:column;justify-content:center}}
+.txt{{position:absolute;right:70px;top:0;bottom:0;width:520px;display:flex;flex-direction:column;justify-content:center}}
 .brand{{font-weight:800;font-size:30px;color:#D97F06;margin-bottom:14px}}
 h1{{font-size:{56 if len(title) > 18 else 68}px;line-height:1.25;margin:0 0 18px;font-weight:800}}
 p{{font-size:32px;margin:0;font-weight:700;color:#9A6A43}}
@@ -76,6 +76,7 @@ p{{font-size:32px;margin:0;font-weight:700;color:#9A6A43}}
 .sheet{{position:absolute;left:95px;top:58px;width:330px;transform:rotate(-4deg)}}
 .sheet img{{width:100%;border-radius:10px;box-shadow:0 18px 40px rgba(124,74,33,.45),0 0 0 4px #7C4A21}}
 .big{{position:absolute;left:20px;bottom:40px;width:520px;filter:drop-shadow(0 12px 0 rgba(124,74,33,.25))}}
+.hero{{position:absolute;left:44px;top:95px;width:560px;border-radius:30px;border:6px solid #7C4A21;transform:rotate(-2deg);box-shadow:0 14px 0 rgba(124,74,33,.25)}}
 .mini{{position:absolute;right:70px;bottom:26px;width:170px}}
 </style></head><body><div class="band"></div>{left}
 <div class="txt"><div class="brand">{SITE_NAME}</div><h1>{title}</h1><p>{sub}</p><span class="pill">PDF مجاني</span></div>{small_chars}
